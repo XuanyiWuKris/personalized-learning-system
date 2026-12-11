@@ -1,0 +1,30 @@
+{
+  "status": "passed",
+  "audited_at_utc": "2026-12-10T23:48:38.878154+00:00",
+  "results_directory": "D:\\0lxy\\courses\\6885 reinforcement learning\\final project\\personalized-learning-system\\results\\calibration-20261210T234314Z-22cde690",
+  "kind": "calibration",
+  "student_count": 600,
+  "episode_count": 18000,
+  "diagnostic_count": 324000,
+  "step_count": 0,
+  "summary_count": 180,
+  "matched_slow_fast_pairs": 300,
+  "source_hashes_match": true,
+  "source_check_skipped": false,
+  "source_hash_mismatches": [],
+  "sampled_parameters_match": true,
+  "replayed_scores_match": true,
+  "trace_consistency": true,
+  "no_learning_control_passed": true,
+  "no_learning_episode_count": 1800,
+  "summary_recomputed": true,
+  "data_sha256": {
+    "config.json": "a3e31706f42b0219306fcdf5538d446346d24b98d3695a2b29eda68e169c35f2",
+    "diagnostics.csv": "3461874a55fd6d77d1577f332389f02fa8fd21d37563b1e9d4142c23a5b981ad",
+    "episodes.csv": "57c1cc129ff18dbbb62c212d26cf349a41868ba727a8cb638bc3dac3bb46e143",
+    "students.csv": "9aef6547ef121684062dfa1843588ece373a41c4f0c9758de84827c3f30aa5fa",
+    "summary.csv": "7ac522192cf8f908b611b152b1872131a9db40c864abefd31eb88b98cf35485c"
+  },
+  "auditor_sha256": "97ac71de537031bff187a6045ea2bcf4e8a247440c44cd855d0683625c15826e",
+  "scope": "Reproducibility and log integrity; not real-student validity or RL convergence."
+}

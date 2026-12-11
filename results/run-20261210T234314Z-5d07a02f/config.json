@@ -1,0 +1,204 @@
+{
+  "schema_version": 3,
+  "practice_budget": 18,
+  "episodes": 200,
+  "evaluation_students": 5,
+  "seed": 42,
+  "runs": 2,
+  "evaluation_split": "validation",
+  "learning_scale": 1.0,
+  "shape_reward": false,
+  "compare_probe_rewards": true,
+  "probe_interval": 3,
+  "probe_scale": 0.1,
+  "output_dir": "D:\\0lxy\\courses\\6885 reinforcement learning\\final project\\personalized-learning-system\\results\\run-20261210T234314Z-5d07a02f",
+  "created_at_utc": "2026-12-10T23:43:14.369501+00:00",
+  "topics": [
+    "fraction_add_subtract",
+    "fraction_multiply",
+    "fraction_divide"
+  ],
+  "difficulties": [
+    "easy",
+    "medium",
+    "hard"
+  ],
+  "profiles": {
+    "fraction_add_subtract support (slow)": {
+      "fraction_add_subtract": [
+        0.22,
+        0.14
+      ],
+      "fraction_multiply": [
+        0.66,
+        0.14
+      ],
+      "fraction_divide": [
+        0.66,
+        0.14
+      ]
+    },
+    "fraction_add_subtract support (fast)": {
+      "fraction_add_subtract": [
+        0.22,
+        0.28
+      ],
+      "fraction_multiply": [
+        0.66,
+        0.28
+      ],
+      "fraction_divide": [
+        0.66,
+        0.28
+      ]
+    },
+    "fraction_multiply support (slow)": {
+      "fraction_add_subtract": [
+        0.66,
+        0.14
+      ],
+      "fraction_multiply": [
+        0.22,
+        0.14
+      ],
+      "fraction_divide": [
+        0.66,
+        0.14
+      ]
+    },
+    "fraction_multiply support (fast)": {
+      "fraction_add_subtract": [
+        0.66,
+        0.28
+      ],
+      "fraction_multiply": [
+        0.22,
+        0.28
+      ],
+      "fraction_divide": [
+        0.66,
+        0.28
+      ]
+    },
+    "fraction_divide support (slow)": {
+      "fraction_add_subtract": [
+        0.66,
+        0.14
+      ],
+      "fraction_multiply": [
+        0.66,
+        0.14
+      ],
+      "fraction_divide": [
+        0.22,
+        0.14
+      ]
+    },
+    "fraction_divide support (fast)": {
+      "fraction_add_subtract": [
+        0.66,
+        0.28
+      ],
+      "fraction_multiply": [
+        0.66,
+        0.28
+      ],
+      "fraction_divide": [
+        0.22,
+        0.28
+      ]
+    }
+  },
+  "profile_metadata": {
+    "fraction_add_subtract support (slow)": {
+      "weak_topic": "fraction_add_subtract",
+      "pace": "slow"
+    },
+    "fraction_add_subtract support (fast)": {
+      "weak_topic": "fraction_add_subtract",
+      "pace": "fast"
+    },
+    "fraction_multiply support (slow)": {
+      "weak_topic": "fraction_multiply",
+      "pace": "slow"
+    },
+    "fraction_multiply support (fast)": {
+      "weak_topic": "fraction_multiply",
+      "pace": "fast"
+    },
+    "fraction_divide support (slow)": {
+      "weak_topic": "fraction_divide",
+      "pace": "slow"
+    },
+    "fraction_divide support (fast)": {
+      "weak_topic": "fraction_divide",
+      "pace": "fast"
+    }
+  },
+  "student_simulator": "StudentSimulator",
+  "student_population": {
+    "weak_mastery_range": [
+      0.16,
+      0.28
+    ],
+    "strong_mastery_range": [
+      0.6,
+      0.72
+    ],
+    "slow_rate_range": [
+      0.12,
+      0.16
+    ],
+    "fast_rate_range": [
+      0.24,
+      0.32
+    ]
+  },
+  "student_dynamics": {
+    "response_temperature": 0.15,
+    "learning_offset": 0.08,
+    "learning_width": 0.2,
+    "learning_scale": 1.0,
+    "difficulty_values": {
+      "easy": 0.25,
+      "medium": 0.5,
+      "hard": 0.75
+    }
+  },
+  "student_splits": {
+    "training": "train",
+    "evaluation": "validation"
+  },
+  "evaluation_pairing": "Same held-out individuals across policies, budgets, and training seeds; paired slow/fast starting knowledge",
+  "privileged_logs": [
+    "students.csv",
+    "diagnostics.csv"
+  ],
+  "student_response": "Sampled correctness; no numeric student answer is generated",
+  "training_seeds": [
+    42,
+    43
+  ],
+  "assessment_items_per_action": 12,
+  "question_bank": "FractionQuestionBank",
+  "question_bank_seed": 42,
+  "question_difficulty": "Rule-based template levels; not calibrated against human responses",
+  "learning_rate": 0.1,
+  "discount": 1.0,
+  "epsilon_start": 1.0,
+  "epsilon_end": 0.05,
+  "python_version": "3.13.12 (tags/v3.13.12:1cbe481, Feb  3 2026, 18:22:25) [MSC v.1944 64 bit (AMD64)]",
+  "score_units": "fraction in [0, 1]; gain is post_score minus pre_score",
+  "evaluation_reward": "terminal post-test score for every policy; training shaping is disabled",
+  "source_sha256": {
+    "config.py": "026986e2463054fbcd483d90d8f504788397f5fee89dccbc7f82ebcb28c060e0",
+    "mocks.py": "e34f5563f83e3e60c8e73f6425552014c82aceaafdf457657f9879f2f6525f91",
+    "student.py": "a7e282229c657cdd6b1c9853eb7008dfe467a8dc05a3e50d6b6ca047a86df95f",
+    "policies.py": "cbf7c0bd7749d3b2813b78a5f65d73fd99005ba65fb1f70ceb50074e36b0ab42",
+    "tutoring.py": "1bbe82d0786e59ad621bfe3e8a4cd24c932a6a44a686eea408d4fc75d348215f",
+    "question_bank.py": "05a7700187087b1444b06c5397a5649933d5127f5f18676713b0813a21ce0933",
+    "experiment.py": "28f791a999902e2b85a29d056d56e5191762580a5f834f82a511bd369f26f6cf"
+  },
+  "status": "complete",
+  "finished_at_utc": "2026-12-10T23:43:16.448994+00:00"
+}
