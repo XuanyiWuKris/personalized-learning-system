@@ -20,10 +20,11 @@ from policies import FixedCurriculum, RecentAccuracy
 from question_bank import FractionQuestionBank
 from student import DynamicsConfig, PopulationConfig, StudentSimulator
 from tutoring import TutoringEnv
+from tutor_policy import CHECKPOINT, DEFAULT_POLICY, default_tutor
 
 
 ASSESSMENT_ITEMS_PER_ACTION = 2
-POLICY_NAMES = {"fixed": "Fixed curriculum", "recent": "Recent accuracy"}
+POLICY_NAMES = {"mastery": DEFAULT_POLICY, "fixed": "Fixed curriculum", "recent": "Recent accuracy"}
 
 
 def new_output_directory() -> Path:
@@ -44,8 +45,12 @@ def run_demo(seed: int, profile_name: str, policy_choice: str, output_dir: Path,
                                population=population, record_diagnostics=True)
     env = TutoringEnv(student, bank, pretest, posttest, PRACTICE_BUDGET)
     policy_name = POLICY_NAMES[policy_choice]
-    policy = (FixedCurriculum(bank.actions) if policy_choice == "fixed"
-              else RecentAccuracy(env.difficulties))
+    if policy_choice == "mastery":
+        policy = default_tutor(PRACTICE_BUDGET)
+    elif policy_choice == "fixed":
+        policy = FixedCurriculum(bank.actions)
+    else:
+        policy = RecentAccuracy(env.difficulties)
     source_dir = Path(__file__).resolve().parent
     configuration = {
         "schema_version": 3,
@@ -74,6 +79,7 @@ def run_demo(seed: int, profile_name: str, policy_choice: str, output_dir: Path,
             for name in (
                 "config.py", "demo.py", "experiment.py", "mocks.py", "policies.py",
                 "question_bank.py", "student.py", "tutoring.py",
+                "tutor_policy.py", "substitution.py", CHECKPOINT,
             )
         },
     }
@@ -105,8 +111,18 @@ def run_demo(seed: int, profile_name: str, policy_choice: str, output_dir: Path,
         print("\nPractice questions:")
         episode_return = 0.0
         done = False
-        for _ in range(PRACTICE_BUDGET):
-            observation, reward, done = env.step(policy.choose(observation))
+        if policy_choice == "mastery":
+            print("The topic selector uses practice history. Difficulty maximizes predicted improvement")
+            print("on future questions in that topic, equally weighting slow and fast learning.")
+        for step in range(PRACTICE_BUDGET):
+            action = policy.choose(observation)
+            if policy_choice == "mastery":
+                evidence = ("no practice answers yet" if step == 0 else
+                            f"updated from the previous {'correct' if observation.previous_correct else 'incorrect'} answer")
+                estimates = ", ".join(f"{level} {100*gain:+.3f} pp"
+                                      for level, gain in zip(DIFFICULTIES, policy.gains))
+                print(f"  Decision {step+1} ({evidence}) | {action[0]} | {estimates} | choose {action[1]}")
+            observation, reward, done = env.step(action)
             episode_return += reward
             record = env.history[-1]
             row = asdict(record)
@@ -143,7 +159,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, default=FIRST_SEED)
     parser.add_argument("--profile", choices=tuple(PROFILES), default=next(iter(PROFILES)))
-    parser.add_argument("--policy", choices=tuple(POLICY_NAMES), default="fixed")
+    parser.add_argument("--policy", choices=tuple(POLICY_NAMES), default="mastery")
     parser.add_argument("--split", choices=("validation", "test"), default="validation")
     parser.add_argument("--output-dir", type=Path, help="New result directory; must not already exist")
     args = parser.parse_args()

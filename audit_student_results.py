@@ -137,7 +137,7 @@ def expected_policies(config, calibration, demo):
         return list(config["policies"])
     if demo:
         return [config["policy"]]
-    result = ["Q-learning"]
+    result = ([config["default_policy"]] if "default_policy" in config else []) + ["Q-learning"]
     if config["compare_probe_rewards"]:
         result += ["Q-learning streak", "Probe per question", "Probe per block"]
     return result + ["Fixed curriculum", "Recent accuracy"]
@@ -313,7 +313,7 @@ def check_summaries(directory, config, individuals, episodes, posttest, dynamics
         else:
             require(int(row["episodes"]) == len(group), f"Summary episode count differs: {key}")
             require(int(row["training_runs"]) == (0 if demo else config["runs"]), f"Summary run count differs: {key}")
-            reference_policy = config["policy"] if demo else "Q-learning"
+            reference_policy = config["policy"] if demo else config.get("default_policy", "Q-learning")
             require(row["reference_policy"] == reference_policy, f"Reference policy differs: {key}")
             gaps = [float(e["gain"]) - float(episodes[(e["episode_id"], reference_policy)]["gain"]) for e in group]
             means["paired_gain_vs_reference"] = mean(gaps)

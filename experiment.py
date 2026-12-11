@@ -24,6 +24,7 @@ from policies import FixedCurriculum, QLearning, RecentAccuracy
 from question_bank import FractionQuestionBank
 from student import DynamicsConfig, PopulationConfig, StudentSimulator
 from tutoring import TutoringEnv
+from tutor_policy import CHECKPOINT, DEFAULT_POLICY, default_tutor
 
 
 IDENTITY_FIELDS = (
@@ -196,7 +197,8 @@ def compare(
 
     fixed = FixedCurriculum(bank.actions)
     adaptive = RecentAccuracy(next(iter(evaluation_envs.values())).difficulties)
-    policy_names = (*training_modes, "Fixed curriculum", "Recent accuracy")
+    mastery = default_tutor(practice_budget)
+    policy_names = (DEFAULT_POLICY, *training_modes, "Fixed curriculum", "Recent accuracy")
     scores = {(policy, profile): [] for policy in policy_names for profile in PROFILES}
     seed_gains = {key: {} for key in scores}
     action_counts = {key: Counter() for key in scores}
@@ -224,7 +226,7 @@ def compare(
                 # Slow/fast versions additionally share their starting knowledge.
                 student_seed = evaluation_student_seeds[PROFILE_METADATA[profile]["weak_topic"]][student_index]
                 gains = []
-                for name, policy in zip(policy_names, (*learners, fixed, adaptive)):
+                for name, policy in zip(policy_names, (mastery, *learners, fixed, adaptive)):
                     observation = env.reset(student_seed)
                     parameters = env.student.parameters.to_dict()
                     log_student(log, env.student, student_seed, recorded_ids)
@@ -289,7 +291,7 @@ def compare(
             })
 
     if compare_probes:
-        print("\nMean held-out gains and paired differences vs terminal-reward Q-learning (pp)")
+        print(f"\nMean held-out gains and paired differences vs {DEFAULT_POLICY} (pp)")
         print(f"{'Policy':<{width}} {'Mean gain':>10} {'Difference':>11}  Difference by training seed")
         for name in policy_names:
             gain = mean(post - pre for profile in PROFILES for pre, post in scores[name, profile])
@@ -297,7 +299,7 @@ def compare(
             by_seed = ", ".join(f"{100 * gap:+.2f}" for gap in gaps)
             print(f"{name:<{width}} {100 * gain:>+10.2f} {100 * mean(gaps):>+11.2f}  {by_seed}")
     else:
-        print("\nQ-learning gain minus baseline gain (percentage points, paired)")
+        print(f"\n{DEFAULT_POLICY} gain minus comparison gain (percentage points, paired)")
         for name, gaps in paired_gaps.items():
             by_seed = ", ".join(f"{-100 * gap:+.2f}" for gap in gaps)
             print(f"  vs {name}: {-100 * mean(gaps):+.2f} overall [{by_seed} by training seed]")
@@ -347,7 +349,7 @@ def main():
     )
     source_dir = Path(__file__).resolve().parent
     configuration = {
-        "schema_version": 3,
+        "schema_version": 3, "default_policy": DEFAULT_POLICY,
         **{name: value for name, value in vars(args).items() if name != "output_dir"},
         "output_dir": str(output_dir.resolve()), "created_at_utc": created_at.isoformat(),
         "topics": TOPICS, "difficulties": DIFFICULTIES, "profiles": PROFILES,
@@ -370,7 +372,8 @@ def main():
         "evaluation_reward": "terminal post-test score for every policy; training shaping is disabled",
         "source_sha256": {
             name: hashlib.sha256((source_dir / name).read_bytes()).hexdigest()
-            for name in ("config.py", "mocks.py", "student.py", "policies.py", "tutoring.py", "question_bank.py", "experiment.py")
+            for name in ("config.py", "mocks.py", "student.py", "policies.py", "tutoring.py", "question_bank.py", "experiment.py",
+                         "substitution.py", "tutor_policy.py", CHECKPOINT)
         },
     }
     try:

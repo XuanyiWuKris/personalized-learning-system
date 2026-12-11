@@ -185,11 +185,15 @@ class ExperimentExportTests(unittest.TestCase):
             self.assertEqual((len(students), len(diagnostics)), (1, 18))
             self.assertEqual([int(row["step"]) for row in steps], list(range(1, 19)))
             self.assertEqual([row["done"] for row in steps], ["0"] * 17 + ["1"])
-            counts = defaultdict(int)
-            for row in steps:
-                counts[row["topic"], row["difficulty"]] += 1
-            self.assertEqual(set(counts), set(MockQuestionBank().actions))
-            self.assertTrue(all(count == 2 for count in counts.values()))
+            self.assertEqual(config["policy"], "Mastery (fixed 50/50)")
+            decisions = [line for line in result.stdout.splitlines() if line.startswith("  Decision ")]
+            self.assertEqual(len(decisions), len(steps))
+            for line, row in zip(decisions, steps):
+                self.assertIn(row["topic"], line)
+                self.assertIn("easy ", line)
+                self.assertIn("medium ", line)
+                self.assertIn("hard ", line)
+                self.assertTrue(line.endswith("choose " + row["difficulty"]))
             contents = [self.check_question(row) for row in (*assessments, *steps)]
             self.assertEqual(len(set(contents)), 54)
 
@@ -222,6 +226,22 @@ class ExperimentExportTests(unittest.TestCase):
             self.assertAlmostEqual(float(episodes[0]["gain"]), post_score - pre_score)
             self.assertAlmostEqual(sum(float(row["reward"]) for row in steps), post_score)
             self.assertAlmostEqual(float(summaries[0]["mean_gain"]), post_score - pre_score)
+
+    def test_default_benefits_and_episode_reset(self):
+        from tutor_policy import default_tutor
+        from tutoring import Observation
+
+        initial = Observation(0, ((), (), ()), (None, None, None), False)
+        policy = default_tutor(18)
+        first = policy.choose(initial)
+        initial_gains = policy.gains.copy()
+        self.assertEqual(first, (TOPICS[0], "easy"))
+        # Reference gain from the bundled seed-42 fit, in probability units.
+        self.assertAlmostEqual(initial_gains[0], 0.07718, places=5)
+        after = Observation(1, ((False,), (), ()), (0, None, None), False)
+        self.assertEqual(policy.choose(after), (TOPICS[0], "medium"))
+        self.assertEqual(policy.choose(initial), first)
+        self.assertEqual(policy.gains, initial_gains)
 
     def test_cli_exports_complete_matched_episodes_and_recoverable_summaries(self):
         with TemporaryDirectory(prefix="tutoring-tests-") as temporary:
@@ -257,9 +277,9 @@ class ExperimentExportTests(unittest.TestCase):
             assessments = self.read_csv(output_dir / "assessments.csv")
             students = self.read_csv(output_dir / "students.csv")
             diagnostics = self.read_csv(output_dir / "diagnostics.csv")
-            self.assertEqual(len(episodes), 72)
-            self.assertEqual(len(steps), 1296)
-            self.assertEqual(len(summaries), 18)
+            self.assertEqual(len(episodes), 96)
+            self.assertEqual(len(steps), 1728)
+            self.assertEqual(len(summaries), 24)
             self.assertEqual(len(assessments), 333)
             self.assertEqual(len(diagnostics), len(steps))
             student_lookup = {row["student_id"]: row for row in students}
@@ -335,7 +355,8 @@ class ExperimentExportTests(unittest.TestCase):
                 lookup[(*student_key, episode["policy"])] = episode
 
             for paired_episodes in matched_students.values():
-                self.assertEqual(len(paired_episodes), 3)
+                self.assertEqual(len(paired_episodes), 4)
+                self.assertIn(config["default_policy"], {e["policy"] for e in paired_episodes})
                 self.assertEqual(len({row["student_seed"] for row in paired_episodes}), 1)
                 self.assertEqual(len({row["pre_score"] for row in paired_episodes}), 1)
 
