@@ -15,6 +15,8 @@ class Question:
     topic: str
     difficulty: str
     text: str = ""
+    # Reference material for grading and audit logs; never part of Observation.
+    reference_answer: str = ""
 
 
 @dataclass(frozen=True)
@@ -43,6 +45,21 @@ class Observation:
     previous_correct: bool
 
 
+@dataclass(frozen=True)
+class StepRecord:
+    """Record observable episode events separately from the policy observation."""
+
+    step: int
+    question_id: str
+    topic: str
+    difficulty: str
+    correct: bool
+    reward: float
+    done: bool
+    question_text: str = ""
+    reference_answer: str = ""
+
+
 class TutoringEnv:
     """Connect a student, generator, and assessments without using simulator internals."""
 
@@ -59,9 +76,12 @@ class TutoringEnv:
         probe_block: bool = False,
         probe_interval: int = 3,
         probe_scale: float = 0.10,
+        record_steps: bool = True,
     ):
         if practice_budget < 1:
             raise ValueError("Practice budget must be positive.")
+        if probe_interval < 1 or not 0 <= probe_scale <= 1:
+            raise ValueError("Probe interval must be positive and scale must be in [0, 1].")
         self.student = student
         self.generator = generator
         self.pretest = pretest
@@ -72,6 +92,8 @@ class TutoringEnv:
         self.probe_block = probe_block
         self.probe_interval = probe_interval
         self.probe_scale = probe_scale
+        self.record_steps = record_steps
+        self.history: list[StepRecord] = []
 
         # Use only the pairs the generator supports, including uneven exam scopes.
         self.actions = tuple(generator.actions)
@@ -83,6 +105,7 @@ class TutoringEnv:
         }
 
     def reset(self, seed: int, *, measure_pretest: bool = True) -> Observation:
+        self.history = []
         self.student.reset(seed)
         self.generator.reset(seed + 1)
         # Assessments get their own seeds and must leave the student state unchanged.
@@ -114,7 +137,10 @@ class TutoringEnv:
 
         # Only practice answers can update familiarity.
         topic, difficulty = action
-        correct = self.student.answer(self.generator.get_question(topic, difficulty)).correct
+        question = self.generator.get_question(topic, difficulty)
+        if (question.topic, question.difficulty) != action:
+            raise ValueError("Question generator returned a question outside the requested action.")
+        correct = self.student.answer(question).correct
         index = self.topic_index[topic]
         recent_answers = list(previous.recent_answers)
         recent_answers[index] = (*recent_answers[index], correct)[-3:]
@@ -142,4 +168,9 @@ class TutoringEnv:
             self.post_score = self.student.assess(self.posttest, self.posttest_seed)
             # Cancel all probe bonuses so the undiscounted episode return is preserved.
             reward += self.post_score - self.probe_bonus
+        if self.record_steps:
+            self.history.append(StepRecord(
+                step, question.id, topic, difficulty, correct, reward, done,
+                question.text, question.reference_answer,
+            ))
         return self.observation, reward, done
