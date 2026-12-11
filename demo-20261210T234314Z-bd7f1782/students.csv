@@ -1,2 +1,0 @@
-student_id,split,profile,student_seed,initial_mastery,learning_rates
-validation:fraction_add_subtract support (slow):42,validation,fraction_add_subtract support (slow),42,"{""fraction_add_subtract"": 0.25978728879921237, ""fraction_divide"": 0.63928068711578, ""fraction_multiply"": 0.6363483447844512}","{""fraction_add_subtract"": 0.15141498110786605, ""fraction_divide"": 0.15141498110786605, ""fraction_multiply"": 0.15141498110786605}"
