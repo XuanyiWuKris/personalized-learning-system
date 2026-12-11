@@ -1,0 +1,117 @@
+{
+  "schema_version": 3,
+  "status": "complete",
+  "created_at_utc": "2026-12-10T23:43:14.324993+00:00",
+  "purpose": "Student-model calibration and sensitivity; not final RL or real-student evidence.",
+  "privileged_diagnostics": [
+    "mastery",
+    "probability_correct",
+    "expected_score",
+    "student_parameters"
+  ],
+  "students_per_profile": 100,
+  "seed": 42,
+  "split": "validation",
+  "budgets": [
+    9,
+    18,
+    27
+  ],
+  "learning_scales": [
+    0.75,
+    1.0,
+    1.25
+  ],
+  "no_learning_control_scale": 0.0,
+  "topics": [
+    "fraction_add_subtract",
+    "fraction_multiply",
+    "fraction_divide"
+  ],
+  "difficulties": [
+    "easy",
+    "medium",
+    "hard"
+  ],
+  "profile_metadata": {
+    "fraction_add_subtract support (slow)": {
+      "weak_topic": "fraction_add_subtract",
+      "pace": "slow"
+    },
+    "fraction_add_subtract support (fast)": {
+      "weak_topic": "fraction_add_subtract",
+      "pace": "fast"
+    },
+    "fraction_multiply support (slow)": {
+      "weak_topic": "fraction_multiply",
+      "pace": "slow"
+    },
+    "fraction_multiply support (fast)": {
+      "weak_topic": "fraction_multiply",
+      "pace": "fast"
+    },
+    "fraction_divide support (slow)": {
+      "weak_topic": "fraction_divide",
+      "pace": "slow"
+    },
+    "fraction_divide support (fast)": {
+      "weak_topic": "fraction_divide",
+      "pace": "fast"
+    }
+  },
+  "population": {
+    "weak_mastery_range": [
+      0.16,
+      0.28
+    ],
+    "strong_mastery_range": [
+      0.6,
+      0.72
+    ],
+    "slow_rate_range": [
+      0.12,
+      0.16
+    ],
+    "fast_rate_range": [
+      0.24,
+      0.32
+    ]
+  },
+  "dynamics": {
+    "response_temperature": 0.15,
+    "learning_offset": 0.08,
+    "learning_width": 0.2,
+    "learning_scale": 1.0,
+    "difficulty_values": {
+      "easy": 0.25,
+      "medium": 0.5,
+      "hard": 0.75
+    }
+  },
+  "policies": [
+    "Fixed curriculum",
+    "Random",
+    "Recent accuracy",
+    "Fixed curriculum (no learning)"
+  ],
+  "assessment_items_per_action": 12,
+  "assessment_updates_mastery": false,
+  "question_bank": "FractionQuestionBank",
+  "question_bank_seed": 42,
+  "pairing": "Same student parameters and answer seed across policies, budgets, and scales; slow/fast share the sampling seed within each weak skill.",
+  "score_units": "fractions; gains are post minus pre, not percentage points",
+  "standard_deviation_units": "student-level variation, not variation across trained models",
+  "source_sha256": {
+    "calibrate.py": "2504fc2e6b3d04a6301cbf16357c601e3d2bee8be1ff24f7143cbe4252c8462a",
+    "config.py": "026986e2463054fbcd483d90d8f504788397f5fee89dccbc7f82ebcb28c060e0",
+    "mocks.py": "e34f5563f83e3e60c8e73f6425552014c82aceaafdf457657f9879f2f6525f91",
+    "student.py": "a7e282229c657cdd6b1c9853eb7008dfe467a8dc05a3e50d6b6ca047a86df95f",
+    "policies.py": "cbf7c0bd7749d3b2813b78a5f65d73fd99005ba65fb1f70ceb50074e36b0ab42",
+    "tutoring.py": "1bbe82d0786e59ad621bfe3e8a4cd24c932a6a44a686eea408d4fc75d348215f",
+    "question_bank.py": "05a7700187087b1444b06c5397a5649933d5127f5f18676713b0813a21ce0933"
+  },
+  "completed_at_utc": "2026-12-10T23:43:39.333525+00:00",
+  "student_rows": 600,
+  "episode_rows": 18000,
+  "diagnostic_rows": 324000
+}

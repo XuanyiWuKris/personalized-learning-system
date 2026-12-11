@@ -1,0 +1,2 @@
+episode_id,training_seed,student_seed,student_index,student_id,split,profile,policy,practice_budget,pre_score,post_score,gain,episode_return
+demo:0,,42,0,validation:fraction_add_subtract support (slow):42,validation,fraction_add_subtract support (slow),Fixed curriculum,18,0.6111111111111112,0.8333333333333334,0.2222222222222222,0.8333333333333334

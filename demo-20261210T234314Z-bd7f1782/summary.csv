@@ -1,0 +1,2 @@
+policy,profile,practice_budget,episodes,training_runs,mean_pre_score,mean_post_score,mean_gain,std_gain_by_training_seed,reference_policy,paired_gain_vs_reference
+Fixed curriculum,fraction_add_subtract support (slow),18,1,0,0.6111111111111112,0.8333333333333334,0.2222222222222222,,Fixed curriculum,0.0
